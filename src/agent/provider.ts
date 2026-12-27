@@ -80,7 +80,7 @@ export function connect(provider: Provider, { retryMs = 2000 } = {}): Complete {
       let response: Response | undefined;
       try {
         response = await fetch(`${baseUrl}/${format === "anthropic" ? "messages" : "chat/completions"}`, {
-          method: "POST",
+          method: "POST", redirect: "error",
           headers: { "content-type": "application/json", ...headers(provider) },
           body: JSON.stringify(body),
           signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
@@ -111,7 +111,7 @@ export function connect(provider: Provider, { retryMs = 2000 } = {}): Complete {
 }
 
 export async function listModels(provider: Pick<Provider, "format" | "baseUrl" | "apiKey">): Promise<string[]> {
-  const response = await fetch(`${provider.baseUrl}/models`, { headers: headers(provider), signal: AbortSignal.timeout(15_000) }).catch(() => {
+  const response = await fetch(`${provider.baseUrl}/models`, { redirect: "error", headers: headers(provider), signal: AbortSignal.timeout(15_000) }).catch(() => {
     throw new ProviderError("Couldn’t reach the AI provider.");
   });
   if (!response.ok) throw new ProviderError(await readError(response, provider.apiKey));

@@ -25,7 +25,13 @@ export function useRun() {
       fetch("/example/events.json")
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((loaded: RunEvent[]) => current && setEvents(loaded))
-        .catch(() => current && setProblem("The example couldn’t load. Refresh the page to try again."));
+        .catch(
+          () =>
+            current &&
+            setProblem(
+              "The example couldn’t load. Refresh the page to try again.",
+            ),
+        );
       return () => {
         current = false;
       };
@@ -37,7 +43,8 @@ export function useRun() {
       if (event.type === "finish") stream.close();
     };
     stream.onerror = () => {
-      if (stream.readyState === EventSource.CLOSED) setProblem("The connection to this run was lost.");
+      if (stream.readyState === EventSource.CLOSED)
+        setProblem("The connection to this run was lost.");
     };
     return () => stream.close();
   }, [source]);
@@ -71,5 +78,17 @@ export function useRun() {
   const count = beats.findLastIndex((b) => b.at <= time) + 1;
   const world = useMemo(() => worldAt(beats, count), [beats, count]);
   const complete = events.at(-1)?.type === "finish";
-  return { source, setSource, beats, world, time, end, playing, setPlaying, seek, problem, complete };
+  return {
+    source,
+    setSource,
+    beats,
+    world,
+    time,
+    end,
+    playing,
+    setPlaying,
+    seek,
+    problem,
+    complete,
+  };
 }

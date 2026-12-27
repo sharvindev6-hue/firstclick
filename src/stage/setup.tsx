@@ -7,7 +7,15 @@ import { PRESETS } from "@/agent/provider";
 const OTHER = "Another provider";
 const SAVED = "Saved in .env.local";
 
-export function Setup({ savedModel, onStart, onClose }: { savedModel?: string; onStart: (id: string) => void; onClose: () => void }) {
+export function Setup({
+  savedModel,
+  onStart,
+  onClose,
+}: {
+  savedModel?: string;
+  onStart: (id: string) => void;
+  onClose: () => void;
+}) {
   const [variant, setVariant] = useState<"a" | "b">("b");
   const [walkers, setWalkers] = useState(4);
   const [name, setName] = useState(savedModel ? SAVED : PRESETS[0]!.name);
@@ -20,12 +28,20 @@ export function Setup({ savedModel, onStart, onClose }: { savedModel?: string; o
   const [busy, setBusy] = useState<"" | "models" | "start">("");
   const listId = useId();
   const preset = PRESETS.find((p) => p.name === name);
-  const provider = { format: preset?.format ?? format, baseUrl: preset?.baseUrl ?? baseUrl.trim(), apiKey };
+  const provider = {
+    format: preset?.format ?? format,
+    baseUrl: preset?.baseUrl ?? baseUrl.trim(),
+    apiKey,
+  };
 
   async function post<T>(url: string, body: unknown): Promise<T | undefined> {
     setError("");
     try {
-      const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
       const json = await response.json();
       if (response.ok) return json as T;
       setError(json.error);
@@ -44,7 +60,11 @@ export function Setup({ savedModel, onStart, onClose }: { savedModel?: string; o
   async function start(event: FormEvent) {
     event.preventDefault();
     setBusy("start");
-    const run = await post<{ id: string }>("/api/runs", { variant, walkers, provider: name === SAVED ? undefined : { ...provider, model } });
+    const run = await post<{ id: string }>("/api/runs", {
+      variant,
+      walkers,
+      provider: name === SAVED ? undefined : { ...provider, model },
+    });
     setBusy("");
     if (run) onStart(run.id);
   }
@@ -53,29 +73,68 @@ export function Setup({ savedModel, onStart, onClose }: { savedModel?: string; o
     <form className="panel setup" onSubmit={start}>
       <header>
         <h2>Send in AI users</h2>
-        <button type="button" className="plain" onClick={onClose}>Close</button>
+        <button type="button" className="plain" onClick={onClose}>
+          Close
+        </button>
       </header>
       <fieldset>
         <legend>Shop to test</legend>
         <div className="segments">
-          <label><input type="radio" name="shop" checked={variant === "b"} onChange={() => setVariant("b")} /><span>With 5 flaws</span></label>
-          <label><input type="radio" name="shop" checked={variant === "a"} onChange={() => setVariant("a")} /><span>Working</span></label>
+          <label>
+            <input
+              type="radio"
+              name="shop"
+              checked={variant === "b"}
+              onChange={() => setVariant("b")}
+            />
+            <span>With 5 flaws</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="shop"
+              checked={variant === "a"}
+              onChange={() => setVariant("a")}
+            />
+            <span>Working</span>
+          </label>
         </div>
-        <a href={`/shop/${variant}`} target="_blank" rel="noreferrer">Open this shop yourself</a>
+        <a href={`/shop/${variant}`} target="_blank" rel="noreferrer">
+          Open this shop yourself
+        </a>
       </fieldset>
       <fieldset>
         <legend>AI users</legend>
         <div className="segments">
           {PERSONAS.map((p, i) => (
-            <label key={p.id}><input type="radio" name="walkers" checked={walkers === i + 1} onChange={() => setWalkers(i + 1)} /><span>{i + 1}</span></label>
+            <label key={p.id}>
+              <input
+                type="radio"
+                name="walkers"
+                checked={walkers === i + 1}
+                onChange={() => setWalkers(i + 1)}
+              />
+              <span>{i + 1}</span>
+            </label>
           ))}
         </div>
       </fieldset>
       <label>
         AI provider
-        <select value={name} onChange={(e) => { setName(e.target.value); setApiKey(""); setModel(""); setModels([]); setError(""); }}>
+        <select
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setApiKey("");
+            setModel("");
+            setModels([]);
+            setError("");
+          }}
+        >
           {savedModel && <option>{SAVED}</option>}
-          {PRESETS.map((p) => <option key={p.name}>{p.name}</option>)}
+          {PRESETS.map((p) => (
+            <option key={p.name}>{p.name}</option>
+          ))}
           <option>{OTHER}</option>
         </select>
       </label>
@@ -87,12 +146,23 @@ export function Setup({ savedModel, onStart, onClose }: { savedModel?: string; o
             <>
               <label>
                 API address
-                <input type="url" required placeholder="https://api.example.com/v1" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
+                <input
+                  type="url"
+                  required
+                  placeholder="https://api.example.com/v1"
+                  value={baseUrl}
+                  onChange={(e) => setBaseUrl(e.target.value)}
+                />
               </label>
               <label>
                 API format
-                <select value={format} onChange={(e) => setFormat(e.target.value as typeof format)}>
-                  <option value="openai">OpenAI-compatible (most providers)</option>
+                <select
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value as typeof format)}
+                >
+                  <option value="openai">
+                    OpenAI-compatible (most providers)
+                  </option>
                   <option value="anthropic">Anthropic-compatible</option>
                 </select>
               </label>
@@ -101,22 +171,56 @@ export function Setup({ savedModel, onStart, onClose }: { savedModel?: string; o
           {(preset?.needsKey ?? true) && (
             <label>
               API key
-              <input type="password" required={!!preset} autoComplete="off" value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
-              <small>Sent to your FirstClick server for this run only. It is never saved.</small>
+              <input
+                type="password"
+                required={!!preset}
+                autoComplete="off"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+              />
+              <small>
+                Sent to your FirstClick server for this run only. It is never
+                saved.
+              </small>
             </label>
           )}
           <label>
             Model
-            <input required list={listId} autoComplete="off" value={model} onChange={(e) => setModel(e.target.value)} />
-            <datalist id={listId}>{models.map((m) => <option key={m} value={m} />)}</datalist>
+            <input
+              required
+              list={listId}
+              autoComplete="off"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+            />
+            <datalist id={listId}>
+              {models.map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
           </label>
-          <button type="button" className="plain" onClick={loadModels} disabled={!!busy}>
-            {busy === "models" ? "Loading models…" : models.length ? `${models.length} models loaded. Load again` : "Load the model list"}
+          <button
+            type="button"
+            className="plain"
+            onClick={loadModels}
+            disabled={!!busy}
+          >
+            {busy === "models"
+              ? "Loading models…"
+              : models.length
+                ? `${models.length} models loaded. Load again`
+                : "Load the model list"}
           </button>
         </>
       )}
-      {error && <p className="problem" role="alert">{error}</p>}
-      <button className="go" disabled={!!busy}>{busy === "start" ? "Starting…" : "Start the run"}</button>
+      {error && (
+        <p className="problem" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="go" disabled={!!busy}>
+        {busy === "start" ? "Starting…" : "Start the run"}
+      </button>
     </form>
   );
 }
