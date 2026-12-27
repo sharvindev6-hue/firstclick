@@ -52,8 +52,9 @@ export function useRun() {
   const beats = useMemo(() => toTimeline(events), [events]);
   const end = beats.at(-1)?.at ?? 0;
 
+  const advancing = playing && time < end;
   useEffect(() => {
-    if (!playing || !end) return;
+    if (!advancing) return;
     let frame = 0;
     let last = performance.now();
     let shown = 0;
@@ -68,7 +69,7 @@ export function useRun() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, end]);
+  }, [advancing, end]);
 
   const seek = useCallback((to: number) => {
     clock.current = to;
