@@ -73,6 +73,10 @@ function DetailsForm() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     const parsed = orderSchema.safeParse(order);
+    if (!parsed.success && parsed.error.issues.some(issue => issue.path[0] === "items")) {
+      setFormError("Check your bag. You can order up to 20 different items and 10 of each.");
+      return;
+    }
     const invalid = new Set(parsed.success ? [] : parsed.error.issues.map((issue) => issue.path[1]));
     const strictPhone = flawed("vague-form-error");
     if (strictPhone && !/^\d+$/.test(contact.phone)) invalid.add("phone");
