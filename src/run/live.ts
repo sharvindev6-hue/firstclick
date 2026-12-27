@@ -21,16 +21,21 @@ export function startRun(options: Omit<SimulateOptions, "id" | "signal" | "onEve
   const run: LiveRun = { events: [], finished: false, listeners: new Set(), stop: new AbortController() };
   runs.set(id, run);
   for (const old of [...runs.keys()].slice(0, -KEEP)) runs.delete(old);
+  function onEvent(event: RunEvent) {
+    run.events.push(event);
+    run.listeners.forEach((listener) => listener(event));
+  }
   void simulate({
     ...options,
     id,
     signal: run.stop.signal,
-    onEvent(event) {
-      run.events.push(event);
-      run.listeners.forEach((listener) => listener(event));
-    },
+    onEvent,
   })
-    .catch((error) => console.error("Run failed:", error))
+    .catch(() => {
+      if (run.events.at(-1)?.type !== "finish") {
+        onEvent({ type: "finish", t: run.events.at(-1)?.t ?? 0, error: "Could not initialize the run. Check local storage permissions." });
+      }
+    })
     .finally(() => {
       run.finished = true;
     });
