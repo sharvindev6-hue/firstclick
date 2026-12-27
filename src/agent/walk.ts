@@ -56,7 +56,8 @@ async function act(page: Page, action: Action): Promise<{ target?: Target; probl
       await page.mouse.wheel(0, (action.direction === "down" ? 1 : -1) * VIEWPORT.height * 0.75);
       return {};
     case "back":
-      return (await page.goBack({ timeout: 10_000 }).catch(() => null)) ? {} : { problem: "There was no earlier page." };
+      await page.goBack({ timeout: 10_000 }).catch(() => null);
+      return {};
     case "click":
     case "type":
     case "select": {
