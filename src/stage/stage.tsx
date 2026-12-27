@@ -372,7 +372,7 @@ export function Stage({ savedModel }: { savedModel?: string }) {
               min={0}
               max={Math.max(1, end)}
               value={time}
-              step={50}
+              step={1}
               aria-label="Position in the run"
               onChange={(e) => run.seek(Number(e.target.value))}
             />
