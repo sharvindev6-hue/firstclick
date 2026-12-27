@@ -154,6 +154,7 @@ export default function Scene({
             return act?.x !== undefined &&
               act.y !== undefined &&
               act.path === page.path &&
+              act.shot === (chosen?.path === page.path && chosen.shot ? chosen.shot : page.shot) &&
               w.path === page.path &&
               !w.outcome
               ? [

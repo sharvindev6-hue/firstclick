@@ -40,7 +40,7 @@ export interface WalkerState extends Walker {
   spawned: boolean;
   path?: string;
   shot?: string;
-  acts: Act[];
+  acts: (Act & { shot?: string })[];
   outcome?: Outcome;
   claimedDone: boolean;
   problems: string[];
@@ -74,7 +74,7 @@ export function worldAt(beats: Beat[], count: number): World {
     const walker = world.walkers.find((w) => w.id === beat.walker);
     if (!walker) continue;
     if (beat.type === "spawn") walker.spawned = true;
-    else if (beat.type === "act") walker.acts.push(beat);
+    else if (beat.type === "act") walker.acts.push({ ...beat, shot: walker.shot });
     else if (beat.type === "end") Object.assign(walker, { outcome: beat.outcome, claimedDone: beat.claimedDone, problems: beat.problems });
     else {
       Object.assign(walker, { path: beat.path, shot: beat.shot });
