@@ -24,15 +24,13 @@ function useShot(url: string) {
       if (!current) return loaded.dispose();
       loaded.colorSpace = SRGBColorSpace;
       loaded.anisotropy = 8;
-      setTexture((old) => {
-        old?.dispose();
-        return loaded;
-      });
+      setTexture(loaded);
     });
     return () => {
       current = false;
     };
   }, [url]);
+  useEffect(() => () => texture?.dispose(), [texture]);
   return texture;
 }
 
